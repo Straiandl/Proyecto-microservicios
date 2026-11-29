@@ -1,0 +1,75 @@
+name: CI/CD Microservicios Kubernetes
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  # 1. Integración Continua: validación de código y manifiestos K8s
+  validate:
+    name: Validar Python y Manifiestos K8s
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Verificar sintaxis de los microservicios
+        run: |
+          python -m py_compile auth-service/app.py
+          python -m py_compile catalog-service/app.py
+          python -m py_compile frontend/app.py
+
+      - name: Validar sintaxis de archivos YAML en k8s/
+        run: |
+          pip install pyyaml
+          python -c "import glob, yaml; [list(yaml.safe_load_all(open(f))) for f in glob.glob('k8s/*.yaml')]; print('Todos los manifiestos YAML son válidos')"
+
+  # 2. Construcción automatizada de contenedores Docker
+  build-images:
+    name: Construir Imágenes Docker
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Construir auth-service
+        run: docker build -t auth-service:${{ github.sha }} ./auth-service
+
+      - name: Construir catalog-service
+        run: docker build -t catalog-service:${{ github.sha }} ./catalog-service
+
+      - name: Construir frontend
+        run: docker build -t frontend:${{ github.sha }} ./frontend
+
+  # 3. Entrega Continua (CD): preparación y despliegue a Kubernetes
+  deploy:
+    name: Despliegue en Kubernetes
+    needs: build-images
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Verificar o ejecutar despliegue en clúster
+        env:
+          KUBECONFIG_DATA: ${{ secrets.KUBECONFIG_DATA }}
+        run: |
+          if [ -n "$KUBECONFIG_DATA" ]; then
+            echo "$KUBECONFIG_DATA" | base64 -d > kubeconfig
+            export KUBECONFIG=$PWD/kubeconfig
+            kubectl apply -f k8s/
+            kubectl rollout status deployment/catalog-service
+          else
+            echo "Clúster local (Docker Desktop): validación CD completada."
+            echo "Manifiestos listos para despliegue:"
+            ls -la k8s/
+          fi

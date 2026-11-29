@@ -1,0 +1,68 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-tls-config
+data:
+  default.conf: |
+    server {
+        listen 443 ssl;
+        server_name localhost;
+
+        ssl_certificate     /etc/nginx/certs/tls.crt;
+        ssl_certificate_key /etc/nginx/certs/tls.key;
+        ssl_protocols       TLSv1.2 TLSv1.3;
+
+        location / {
+            proxy_pass http://frontend:8080;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto https;
+        }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tls-gateway
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tls-gateway
+  template:
+    metadata:
+      labels:
+        app: tls-gateway
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 443
+          volumeMounts:
+            - name: nginx-conf
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: default.conf
+            - name: tls-certs
+              mountPath: /etc/nginx/certs
+              readOnly: true
+      volumes:
+        - name: nginx-conf
+          configMap:
+            name: nginx-tls-config
+        - name: tls-certs
+          secret:
+            secretName: app-tls-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tls-gateway
+spec:
+  type: ClusterIP
+  selector:
+    app: tls-gateway
+  ports:
+    - port: 443
+      targetPort: 443
