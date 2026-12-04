@@ -80,6 +80,8 @@ El sistema desacopla la interfaz de usuario, la gestión de identidades, la lóg
 - **Autorrecuperación (self-healing):** los Deployments supervisan continuamente el estado de cada pod mediante el endpoint `/health`. Ante la eliminación o caída abrupta de un pod, el controlador de Kubernetes aprovisiona un reemplazo automáticamente sin interrumpir el servicio.
 - **Escalado automático horizontal (`catalog-hpa`):** un `HorizontalPodAutoscaler` monitoriza el consumo de CPU de `catalog-service` con un umbral objetivo del 50%, incrementando el número de réplicas bajo carga intensa y reduciéndolas al normalizarse el tráfico.
 - **Actualizaciones sin tiempo de inactividad (Rolling Updates):** al actualizar `catalog-service` a la versión `v2`, Kubernetes levanta los nuevos pods y verifica su disponibilidad antes de terminar las réplicas anteriores, evitando cortes de servicio.
+En la imagen se puede ver como todos los servicios se estan ejecutando, y funcionando
+![Servicios](https://github.com/Straiandl/Proyecto-microservicios/blob/40a2d8fa6513f0502ae75813b29aacd1b4607425/Captura%20de%20pantalla%202026-11-29%20120102.png)
 
 ### Observabilidad y monitorización
 
@@ -87,6 +89,8 @@ El sistema desacopla la interfaz de usuario, la gestión de identidades, la lóg
   - `catalog_requests_total`: total de peticiones atendidas por cada réplica, evidenciando también el balanceo de carga interno entre pods.
   - `catalog_auth_errors_total`: intentos bloqueados por falta de autorización o permisos insuficientes.
 - **Visualización:** Prometheus realiza scraping automático cada 5 segundos según `ConfigMap/prometheus-config`, y Grafana consume esa fuente de datos para mostrar la evolución en tiempo real.
+
+- 
 
 ### Automatización CI/CD con GitHub Actions
 
