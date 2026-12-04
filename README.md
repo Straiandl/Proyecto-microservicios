@@ -53,6 +53,8 @@ El sistema desacopla la interfaz de usuario, la gestión de identidades, la lóg
 | `catalog-service` | Python 3.11 / Flask (v2) | 5002 | 2 (escalable vía HPA) | Administra los recursos del catálogo, verifica JWT y permisos por rol, y expone `/health` y `/metrics`. |
 | `prometheus` | Prometheus | 9090 | 1 | Recolecta métricas cada 5 segundos desde `catalog-service:5002/metrics`. |
 | `grafana` | Grafana | 3000 | 1 | Panel de visualización conectado a `http://prometheus:9090` para graficar tráfico y errores de autorización. |
+![interfaz](ruta/de/la/imagen.png)
+
 
 ### Flujo de una petición paso a paso
 
