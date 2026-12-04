@@ -38,7 +38,7 @@ ProyectoMicroservicios/
 │   └── tls-gateway.yaml     # Proxy inverso Nginx con cifrado TLS 1.2 / 1.3
 └── .gitignore               # Exclusión de llaves privadas (tls.key, tls.crt) y cachés de Python
 ```
-
+![Estructura](https://github.com/Straiandl/Proyecto-microservicios/blob/deb3ef6c0e23a7857c88d12fb754f37ac736d888/Captura%20de%20pantalla%202026-11-29%20122701.png)
 ---
 
 ## 2. Arquitectura y funcionamiento general
