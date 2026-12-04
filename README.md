@@ -89,8 +89,7 @@ En la imagen se puede ver como todos los servicios se estan ejecutando, y funcio
   - `catalog_requests_total`: total de peticiones atendidas por cada réplica, evidenciando también el balanceo de carga interno entre pods.
   - `catalog_auth_errors_total`: intentos bloqueados por falta de autorización o permisos insuficientes.
 - **Visualización:** Prometheus realiza scraping automático cada 5 segundos según `ConfigMap/prometheus-config`, y Grafana consume esa fuente de datos para mostrar la evolución en tiempo real.
-
-- 
+![grafica](https://github.com/Straiandl/Proyecto-microservicios/blob/3fbac3d46112e1e182c9b4d8f5d88c05ce78099c/Captura%20de%20pantalla%202026-11-29%20121834.png) 
 
 ### Automatización CI/CD con GitHub Actions
 
